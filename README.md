@@ -176,7 +176,7 @@ flowchart TD
 ## Testing
 
 We prioritize reliability with integration tests that use deterministic failure injection, not just unit tests. The end‑to‑end pipeline
-guarantees—deduplication, atomic enqueue, idempotent publish, and clean recovery—depend on cross‑component behavior best validated end to end.
+guarantees deduplication, atomic enqueue, idempotent publish, and clean recovery depend on cross‑component behavior best validated end to end.
 
 Tests run real dependencies via Testcontainers (Redis, Kafka, and a local Ethereum dev node) and execute the service in a failpoint‑enabled
 container (build/Dockerfile.test). We use PingCAP Failpoint to simulate crashes at precise boundaries, proving no duplicates and safe
