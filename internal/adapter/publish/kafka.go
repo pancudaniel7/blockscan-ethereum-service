@@ -42,6 +42,8 @@ type kgoClient interface {
 	BeginTransaction() error
 	EndTransaction(context.Context, kgo.TransactionEndTry) error
 	ProduceSync(context.Context, ...*kgo.Record) kgo.ProduceResults
+	ProducerID(context.Context) (int64, int16, error)
+	EnsureProduceConnectionIsOpen(context.Context, ...int32) error
 }
 
 var newKgoClient = func(opts ...kgo.Opt) (kgoClient, error) { return kgo.NewClient(opts...) }
@@ -105,6 +107,23 @@ func NewKafkaPublisher(log applog.AppLogger, cfg Config, v *validator.Validate) 
 	}
 
 	return kp, nil
+}
+
+// Connect connects to Kafka ahead of the first publish by loading the producer ID,
+// which includes the transaction coordinator lookup for transactional producers,
+// and by opening produce connections to the known brokers. It gives up after the
+// configured write timeout.
+func (kp *KafkaPublisher) Connect(ctx context.Context) error {
+	connectCtx, cancel := context.WithTimeout(ctx, kp.writeTimeout)
+	defer cancel()
+
+	if _, _, err := kp.client.ProducerID(connectCtx); err != nil {
+		return apperr.NewBlockPublishErr("failed to load kafka producer id", err)
+	}
+	if err := kp.client.EnsureProduceConnectionIsOpen(connectCtx); err != nil {
+		return apperr.NewBlockPublishErr("failed to open kafka produce connection", err)
+	}
+	return nil
 }
 
 // PublishBlock serializes and publishes the given block into Kafka using an idempotent key and retries.

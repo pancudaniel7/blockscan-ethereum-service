@@ -18,6 +18,8 @@ type fakeKgo struct {
 	beginErr error
 	endErr   error
 	prodErrs []error
+	idErr    error
+	connErr  error
 }
 
 func (f *fakeKgo) BeginTransaction() error                                           { return f.beginErr }
@@ -29,6 +31,36 @@ func (f *fakeKgo) ProduceSync(ctx context.Context, rs ...*kgo.Record) kgo.Produc
 	e := f.prodErrs[0]
 	f.prodErrs = f.prodErrs[1:]
 	return kgo.ProduceResults{{Record: rs[0], Err: e}}
+}
+
+func (f *fakeKgo) ProducerID(ctx context.Context) (int64, int16, error) { return 1, 0, f.idErr }
+func (f *fakeKgo) EnsureProduceConnectionIsOpen(ctx context.Context, brokers ...int32) error {
+	return f.connErr
+}
+
+func TestKafkaPublisherConnect(t *testing.T) {
+	boom := stdErrors.New("boom")
+	cases := []struct {
+		name    string
+		fk      *fakeKgo
+		wantErr bool
+	}{
+		{name: "success", fk: &fakeKgo{}},
+		{name: "producer id error", fk: &fakeKgo{idErr: boom}, wantErr: true},
+		{name: "connection error", fk: &fakeKgo{connErr: boom}, wantErr: true},
+	}
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			kp := &KafkaPublisher{client: tc.fk, writeTimeout: time.Second}
+			got := kp.Connect(context.Background())
+			if tc.wantErr {
+				require.Error(t, got)
+			} else {
+				require.NoError(t, got)
+			}
+		})
+	}
 }
 
 func TestNewKafkaPublisher_InvalidConfig(t *testing.T) {

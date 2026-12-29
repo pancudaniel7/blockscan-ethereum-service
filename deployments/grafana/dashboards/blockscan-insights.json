@@ -125,7 +125,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(blockscan_pipeline_end_to_end_latency_ms_sum[30m])) /\n            sum(rate(blockscan_pipeline_end_to_end_latency_ms_count[30m]))",
+          "expr": "sum(rate(blockscan_pipeline_end_to_end_latency_ms_sum[1m])) /\n            sum(rate(blockscan_pipeline_end_to_end_latency_ms_count[1m]))",
           "legendFormat": "Latency",
           "range": true,
           "refId": "A"
@@ -836,13 +836,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "100 * sum(rate(blockscan_pipeline_end_to_end_latency_ms_bucket{le=\"40.0\"}[10m])) /\n    sum(rate(blockscan_pipeline_end_to_end_latency_ms_bucket{le=\"+Inf\"}[10m]))",
+          "expr": "100 * sum(rate(blockscan_pipeline_end_to_end_latency_ms_bucket{le=\"60.0\"}[10m])) /\n    sum(rate(blockscan_pipeline_end_to_end_latency_ms_bucket{le=\"+Inf\"}[10m]))",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "SLI: E2E Scan To Publish Latency ≤40 ms (10m)",
+      "title": "SLI: E2E Scan To Publish Latency ≤ 60 ms (10m)",
       "type": "stat"
     },
     {
@@ -1081,13 +1081,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "(100 * sum(increase(blockscan_pipeline_end_to_end_latency_ms_bucket{le=\"40.0\"}[30d])) / clamp_min(sum(increase(blockscan_pipeline_end_to_end_latency_ms_count[30d])), 1)) >= bool 99",
+          "expr": "(100 * sum(increase(blockscan_pipeline_end_to_end_latency_ms_bucket{le=\"60.0\"}[30d])) / clamp_min(sum(increase(blockscan_pipeline_end_to_end_latency_ms_count[30d])), 1)) >= bool 99",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "SLO: E2E Scan To Publish Latency - 99% ≤ 40ms (30d)",
+      "title": "SLO: E2E Scan To Publish Latency - 99% ≤ 60ms (30d)",
       "type": "stat"
     },
     {

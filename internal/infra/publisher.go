@@ -1,6 +1,7 @@
 package infra
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/go-playground/validator/v10"
@@ -37,6 +38,9 @@ func InitBlockPublisher(logger applog.AppLogger, v *validator.Validate) (port.Pu
 	publisher, err := publish.NewKafkaPublisher(logger, cfg, v)
 	if err != nil {
 		return nil, fmt.Errorf("infra: failed to init block publisher: %w", err)
+	}
+	if err := publisher.Connect(context.Background()); err != nil {
+		logger.Warn("Kafka producer connect failed; first publish will retry the setup", "err", err)
 	}
 	return publisher, nil
 }
